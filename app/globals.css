@@ -81,6 +81,7 @@ a:hover {
 
 .announcement-text {
   display: inline-block;
+  text-transform: uppercase;
   animation: fadeTextInOut 1.5s ease-in-out forwards;
 }
 
@@ -1700,6 +1701,100 @@ a:hover {
 
   .events-calendar-link {
     margin-top: 16px;
+    font-size: 13px;
+  }
+}
+
+/* ── Announcements (slides marked WEB in the Sunday deck) ── */
+.announcements-section {
+  padding: 32px 0 64px;
+  text-align: center;
+  background: #fff;
+  animation: fadeIn 0.6s ease-in-out forwards;
+  opacity: 0;
+}
+
+.announcements-title {
+  color: #000;
+  font-size: clamp(28px, 3.5vw, 40px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  margin: 0 0 24px;
+  text-transform: uppercase;
+}
+
+.announcements-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+  width: min(1120px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+/* Two slides per row when each can be at least 400px wide, else one per row. */
+.announcement-card {
+  flex: 1 1 400px;
+  max-width: 548px;
+  min-width: 0;
+}
+
+.announcement-slide {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #f2f2f2;
+  border: 1px solid #dcdcdc;
+  border-radius: 12px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.08);
+}
+
+.announcement-card-link,
+.announcement-card-link:hover {
+  display: block;
+  color: #000;
+  opacity: 1;
+  text-decoration: none;
+}
+
+.announcement-card-cta {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-decoration: underline;
+  text-transform: uppercase;
+}
+
+.announcement-card-link:hover .announcement-card-cta {
+  color: var(--link-green);
+}
+
+@media (max-width: 767px) {
+  .announcements-section {
+    padding: 24px 0 40px;
+  }
+
+  .announcements-title {
+    font-size: clamp(24px, 5vw, 32px);
+    margin-bottom: 16px;
+  }
+
+  .announcements-list {
+    width: calc(100% - 32px);
+    gap: 16px;
+  }
+
+  .announcement-slide {
+    border-radius: 8px;
+  }
+
+  .announcement-card-cta {
+    margin-top: 12px;
     font-size: 13px;
   }
 }
