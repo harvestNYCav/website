@@ -330,9 +330,6 @@ export default function HomePage() {
         <Link href="/about" className="connect-btn">{t("learnMoreBtn")}</Link>
       </section>
 
-      {/* Announcements from the Sunday slides (hidden until any are marked WEB) */}
-      <AnnouncementSlides />
-
       {/* Latest Livestream Section */}
       <section className="latest-stream-section">
         <div className="latest-stream-inner">
@@ -351,6 +348,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Announcements from the Sunday slides (hidden until any are marked WEB) */}
+      <AnnouncementSlides />
 
       {/* Events Section */}
       <section className="events-section">

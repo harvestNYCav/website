@@ -48,22 +48,32 @@ ProPresenter.
 
 ## Install
 
-1. Sign in to [Google Apps Script](https://script.google.com/) as
-   `harvestinthecitynyc@gmail.com`, which owns the announcements deck, and
-   create a standalone project named `Harvest Slides Announcements`. (Another
-   account works only if the deck is shared with it.)
-2. Open **Project Settings** (gear icon) and tick **Show "appsscript.json"
+The deck belongs to `harvestinthecitynyc@gmail.com`, but the script runs from
+`harvestnycav@gmail.com`, the account that also runs the email-to-calendar
+script. Nothing needs to be done while signed in as the deck's owner.
+
+1. Share the deck with `harvestnycav@gmail.com` as an **Editor**: open the
+   deck, click **Share**, add the address, choose **Editor**, and send. Any
+   editor of the deck can do this unless the owner has turned off sharing by
+   editors. Viewer access is not enough: Google only tells editors when a deck
+   last changed, which the website uses to know when to refresh slide images.
+   The script never changes the deck.
+2. Sign in to [Google Apps Script](https://script.google.com/) as
+   `harvestnycav@gmail.com` and create a standalone project named
+   `Harvest Slides Announcements`.
+3. Open **Project Settings** (gear icon) and tick **Show "appsscript.json"
    manifest file in editor**.
-3. Back in the editor, replace the contents of `appsscript.json` and `Code.gs`
+4. Back in the editor, replace the contents of `appsscript.json` and `Code.gs`
    with this folder's files.
-4. In `Code.gs`, set `presentation` in `CONFIG` to the deck's URL (copying it
+5. In `Code.gs`, set `presentation` in `CONFIG` to the deck's URL (copying it
    from the browser's address bar is fine). Save. Keep the URL out of this
    repository: the repository is public, and the deck should stay private.
-5. Mark at least one slide with `WEB` (see above). Select
+6. Mark at least one slide with `WEB` (see above). Select
    `checkAnnouncements` from the function menu and click **Run**, then approve
    the permissions. The **Execution log** lists the slides the website will
-   show and the size of the first one's image.
-6. Click **Deploy → New deployment**, choose **Web app**, keep **Execute as:
+   show and the size of the first one's image. If it says the deck can't be
+   opened or edited, check step 1.
+7. Click **Deploy → New deployment**, choose **Web app**, keep **Execute as:
    Me** and **Who has access: Anyone**, then **Deploy**. Copy the **Web app
    URL** (it ends in `/exec`).
 
@@ -89,7 +99,8 @@ Editing the deck itself never requires a new deployment.
 
 - The web app runs as the account that deployed it, so the deck can stay
   private. It only ever returns slides marked `WEB`. Requests for any other
-  slide's image are refused.
+  slide's image are refused. If the deck stops being shared with that account,
+  the website falls back to its standard banner lines.
 - `<web app URL>` returns the list of marked slides plus a version fingerprint
   that changes whenever the deck is edited.
 - `<web app URL>?image=<slide id>` returns that slide as a JPEG, rendered by the

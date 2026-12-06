@@ -9,12 +9,22 @@ import {
   todayInTimeZone,
 } from "../lib/harvest-announcements.mjs";
 
-// Load the Apps Script source so its pure helpers can be tested in Node.
-const appsScript = vm.createContext({});
-vm.runInContext(
-  readFileSync(new URL("../integrations/slides-announcements/Code.gs", import.meta.url), "utf8"),
-  appsScript,
-);
+// Load the Apps Script source so its helpers can be tested in Node, with a
+// made-up deck URL and stand-ins for whichever Google services a test needs.
+function loadAppsScript(googleServices = {}) {
+  const source = readFileSync(
+    new URL("../integrations/slides-announcements/Code.gs", import.meta.url),
+    "utf8",
+  ).replace(
+    "PASTE_THE_DECK_URL_HERE",
+    `https://docs.google.com/presentation/d/${"a".repeat(44)}/edit`,
+  );
+  const context = vm.createContext({ ...googleServices });
+  vm.runInContext(source, context);
+  return context;
+}
+
+const appsScript = loadAppsScript();
 // Spread copies the result out of the script's realm so deepEqual can compare it.
 const parseNotes = (notes) => {
   const fields = appsScript.parseNotes_(notes);
@@ -61,6 +71,35 @@ test("parseNotes_ rejects marked slides with bad fields", () => {
   assert.throws(() => parseNotes("WEB\nUNTIL: 12/7/2026"), /UNTIL must be a real date/);
   assert.throws(() => parseNotes("WEB\nUNTIL: 2026-02-30"), /UNTIL must be a real date/);
   assert.throws(() => parseNotes(`WEB\nEN: ${"x".repeat(161)}`), /EN must be 160 characters/);
+});
+
+test("the Apps Script explains when its account can't open the deck", () => {
+  const script = loadAppsScript({
+    SlidesApp: {
+      openById() {
+        throw new Error("No item with the given ID could be found.");
+      },
+    },
+  });
+  assert.throws(
+    () => script.openDeck_(),
+    /Could not open the deck \(No item with the given ID could be found\.\)\. Share the deck .* as an Editor/,
+  );
+});
+
+test("the Apps Script explains when its account can only view the deck", () => {
+  // The Slides API leaves out revisionId for accounts without edit access.
+  const script = loadAppsScript({ Slides: { Presentations: { get: () => ({}) } } });
+  assert.throws(() => script.getDeckVersion_(), /can view the deck but not edit it/);
+});
+
+test("the Apps Script turns the deck revision into a short hex fingerprint", () => {
+  const script = loadAppsScript({
+    Slides: { Presentations: { get: () => ({ revisionId: "rev-1" }) } },
+    // Apps Script digests are arrays of signed bytes.
+    Utilities: { DigestAlgorithm: { MD5: "MD5" }, computeDigest: () => [-1, 0, 15, 16, -128] },
+  });
+  assert.equal(script.getDeckVersion_(), "ff000f1080");
 });
 
 test("todayInTimeZone uses the New York date", () => {
