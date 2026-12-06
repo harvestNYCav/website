@@ -2,11 +2,11 @@
  * Harvest Slides-to-website announcements feed.
  *
  * Deploy from a standalone Google Apps Script project owned by
- * harvestinthecitynyc@gmail.com, the account that owns the announcements
- * deck, as a web app (see README.md). The website reads the
- * web app URL from ANNOUNCEMENTS_FEED_URL and shows every slide in the deck
- * whose speaker notes contain a line that says WEB. The deck itself can stay
- * private: only marked slides are ever returned.
+ * harvestnycav@gmail.com as a web app (see README.md). The announcements deck
+ * belongs to harvestinthecitynyc@gmail.com and is shared with harvestnycav as
+ * an Editor. The website reads the web app URL from ANNOUNCEMENTS_FEED_URL and
+ * shows every slide in the deck whose speaker notes contain a line that says
+ * WEB. The deck itself can stay private: only marked slides are ever returned.
  */
 
 const CONFIG = Object.freeze({
@@ -23,6 +23,9 @@ const CONFIG = Object.freeze({
 });
 
 const NOTE_FIELDS = Object.freeze(["EN", "ES", "LINK", "UNTIL"]);
+
+const ACCESS_HELP =
+  "Share the deck with the account that runs this script, as an Editor.";
 
 /**
  * Web app entry point.
@@ -230,6 +233,12 @@ function getDeckVersion_() {
   const { revisionId } = Slides.Presentations.get(deckId_(), {
     fields: "revisionId",
   });
+
+  // Google only reports the revision to accounts that can edit the deck.
+  if (!revisionId) {
+    throw new Error(`This account can view the deck but not edit it. ${ACCESS_HELP}`);
+  }
+
   const digest = Utilities.computeDigest(
     Utilities.DigestAlgorithm.MD5,
     revisionId,
@@ -242,7 +251,13 @@ function getDeckVersion_() {
 }
 
 function openDeck_() {
-  return SlidesApp.openById(deckId_());
+  const id = deckId_();
+
+  try {
+    return SlidesApp.openById(id);
+  } catch (error) {
+    throw new Error(`Could not open the deck (${error.message}). ${ACCESS_HELP}`);
+  }
 }
 
 function deckId_() {
