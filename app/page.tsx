@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { AnnouncementBar, AnnouncementSlides } from "./Announcements";
 import { useLanguage, type Language } from "./LanguageContext";
 import harvestLivestream from "@/data/harvest_livestream.json";
 
@@ -40,14 +41,6 @@ function getHarvestCalendarUrl(language: Language, mode: CalendarMode) {
 }
 
 const translations = {
-  announcement1: {
-    en: "JOIN US FOR WORSHIP ON SUNDAYS AT 3:30PM",
-    es: "ÚNETE A NOSOTROS PARA ADORAR LOS DOMINGOS A LAS 3:30PM",
-  },
-  announcement2: {
-    en: "WELCOME TO HARVEST IN THE CITY",
-    es: "BIENVENIDO A HARVEST EN LA CIUDAD",
-  },
   aboutUs: {
     en: "ABOUT US",
     es: "ACERCA DE NOSOTROS",
@@ -216,7 +209,6 @@ const translations = {
 
 export default function HomePage() {
   const { language, setLanguage } = useLanguage();
-  const [announcementIndex, setAnnouncementIndex] = useState(0);
   const [latestLivestream, setLatestLivestream] =
     useState<HarvestLivestream>(fallbackLivestream);
   const calendarMode = useSyncExternalStore(
@@ -229,15 +221,6 @@ export default function HomePage() {
   const t = (key: keyof typeof translations): string => {
     return translations[key][language];
   };
-
-  const announcements = ["announcement1", "announcement2"] as const;
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setAnnouncementIndex((prev) => (prev + 1) % announcements.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [announcements.length]);
 
   useEffect(() => {
     let cancelled = false;
@@ -264,12 +247,7 @@ export default function HomePage() {
 
   return (
     <>
-      {/* Announcement Banner */}
-      <div className="announcement-bar">
-        <span key={announcementIndex} className="announcement-text">
-          {t(announcements[announcementIndex])}
-        </span>
-      </div>
+      <AnnouncementBar />
 
       {/* Navigation */}
       <nav className="site-nav">
@@ -351,6 +329,9 @@ export default function HomePage() {
         </p>
         <Link href="/about" className="connect-btn">{t("learnMoreBtn")}</Link>
       </section>
+
+      {/* Announcements from the Sunday slides (hidden until any are marked WEB) */}
+      <AnnouncementSlides />
 
       {/* Latest Livestream Section */}
       <section className="latest-stream-section">

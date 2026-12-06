@@ -1,18 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
+import { AnnouncementBar } from "../Announcements";
 import { useLanguage } from "../LanguageContext";
 
 const translations = {
-  announcement1: {
-    en: "JOIN US FOR WORSHIP ON SUNDAYS AT 3:30PM",
-    es: "ÚNETE A NOSOTROS PARA ADORAR LOS DOMINGOS A LAS 3:30PM",
-  },
-  announcement2: {
-    en: "WELCOME TO HARVEST IN THE CITY",
-    es: "BIENVENIDO A HARVEST EN LA CIUDAD",
-  },
   aboutUs: {
     en: "ABOUT US",
     es: "ACERCA DE NOSOTROS",
@@ -101,29 +93,14 @@ const translations = {
 
 export default function AboutPage() {
   const { language, setLanguage } = useLanguage();
-  const [announcementIndex, setAnnouncementIndex] = useState(0);
 
   const t = (key: keyof typeof translations): string => {
     return translations[key][language];
   };
 
-  const announcements = ["announcement1", "announcement2"] as const;
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setAnnouncementIndex((prev) => (prev + 1) % announcements.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
-
   return (
     <>
-      {/* Announcement Banner */}
-      <div className="announcement-bar">
-        <span key={announcementIndex} className="announcement-text">
-          {t(announcements[announcementIndex])}
-        </span>
-      </div>
+      <AnnouncementBar />
 
       {/* Navigation */}
       <nav className="site-nav">

@@ -31,6 +31,7 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 The project is edited using builder.io and deployed via Vercel
 
+Weekly announcements come straight from the Sunday Google Slides deck: mark a slide with `WEB` in its speaker notes and it appears on the home page. See `integrations/slides-announcements/README.md`.
 
 ## Maintenance
 
