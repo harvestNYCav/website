@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseStreamsPage, serviceDateFromTitle } from "../lib/harvest-livestream.mjs";
+import {
+  isServiceTitle,
+  parseStreamsPage,
+  serviceDateFromTitle,
+} from "../lib/harvest-livestream.mjs";
 
 // Minimal imitation of the YouTube streams page's initial data: each video
 // "lockup" lists its title before its content ID, and the tab is ordered
@@ -37,6 +41,44 @@ test("parseStreamsPage falls back to bare video IDs when lockups are missing", (
   const entries = parseStreamsPage('{"videoId":"AAAAAAAAAAA"},{"videoId":"BBBBBBBBBBB"},{"videoId":"AAAAAAAAAAA"}');
   assert.deepEqual(entries.map((e) => e.videoId), ["AAAAAAAAAAA", "BBBBBBBBBBB"]);
   assert.equal(entries[0].title, "");
+});
+
+test("parseStreamsPage flags scheduled streams as upcoming, not live", () => {
+  const entries = parseStreamsPage(
+    [
+      lockup({ videoId: "UPCOMING001", title: "Harvest Sunday Service | 12/13/2026", status: "Scheduled for 12/13/26, 3:30 PM" }),
+      lockup({ videoId: "LIVE0000001", title: "Harvest Sunday Service | 12/06/2026", status: "45 watching" }),
+      lockup({ videoId: "SUNDAY00001", title: "Harvest Sunday Service | 11/29/2026", status: "Streamed 7d ago" }),
+    ].join(","),
+  );
+  assert.deepEqual(
+    entries.map(({ videoId, isLive, isUpcoming }) => ({ videoId, isLive, isUpcoming })),
+    [
+      { videoId: "UPCOMING001", isLive: false, isUpcoming: true },
+      { videoId: "LIVE0000001", isLive: true, isUpcoming: false },
+      { videoId: "SUNDAY00001", isLive: false, isUpcoming: false },
+    ],
+  );
+});
+
+test("isServiceTitle accepts any service and rejects other streams", () => {
+  for (const title of [
+    "Harvest Sunday Service | 12/06/2026 | Light in His Word",
+    "harvest sunday SERVICE 12/6",
+    "Sunday Service | 11/29/2026",
+    "Thanksgiving Service 2026 | 11/26/2026",
+    "Christmas Eve Services",
+  ]) {
+    assert.equal(isServiceTitle(title), true, title);
+  }
+  for (const title of [
+    "Harvest Leadership Training | Session 2",
+    "Harvest Special | Father's Day Performance (2026)",
+    "Memorial de Juan Carlos Rodriguez",
+    "",
+  ]) {
+    assert.equal(isServiceTitle(title), false, title);
+  }
 });
 
 test("serviceDateFromTitle handles two- and four-digit years", () => {
