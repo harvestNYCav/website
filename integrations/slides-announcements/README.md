@@ -2,8 +2,8 @@
 
 This Google Apps Script lets the Sunday announcements deck in Google Slides
 feed the website. Any slide whose speaker notes contain a `WEB` line appears in
-the **Announcements** section of the home page. Its optional `EN`/`ES` lines
-also rotate through the banner at the top of the Home, About, and Connect pages.
+the **Announcements** section of the home page. Its optional `EN`/`ES` line
+appears as a caption when someone hovers over the slide (on phones, under it).
 
 Edit the deck as usual; the website picks up changes within about ten minutes.
 No code change or redeploy is needed. ProPresenter is unaffected.
@@ -21,9 +21,10 @@ UNTIL: 2026-12-07
 ```
 
 - `WEB` on a line by itself is the only required line.
-- `EN` and `ES` are optional banner lines, up to 160 characters each. If only
-  one is given, it is shown in both languages. Leave both out to show the slide
-  image without a banner line.
+- `EN` and `ES` are optional captions, up to 160 characters each. If only one
+  is given, it is shown in both languages. Leave both out to show the slide
+  image without a caption. Keep them short: on computers the caption covers the
+  bottom of the slide while the mouse is over it.
 - `LINK` is optional and must begin with `https://`. The slide becomes
   clickable, with a "Learn more" link under it. This is the place for a sign-up
   form: add it to the slide that announces the event rather than making a
@@ -83,8 +84,8 @@ script. Nothing needs to be done while signed in as the deck's owner.
    `ANNOUNCEMENTS_FEED_URL` with the web app URL for Production and Preview.
 2. Redeploy the latest production deployment so the setting takes effect.
 
-Until `ANNOUNCEMENTS_FEED_URL` is set, the site shows its two standard banner
-lines and no Announcements section.
+Until `ANNOUNCEMENTS_FEED_URL` is set, the site shows no Announcements
+section.
 
 ## Updating the script
 
@@ -100,7 +101,7 @@ Editing the deck itself never requires a new deployment.
 - The web app runs as the account that deployed it, so the deck can stay
   private. It only ever returns slides marked `WEB`. Requests for any other
   slide's image are refused. If the deck stops being shared with that account,
-  the website falls back to its standard banner lines.
+  the website hides the Announcements section.
 - `<web app URL>` returns the list of marked slides plus a version fingerprint
   that changes whenever the deck is edited.
 - `<web app URL>?image=<slide id>` returns that slide as a JPEG, rendered by the

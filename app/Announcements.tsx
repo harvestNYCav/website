@@ -41,7 +41,7 @@ const translations = {
 
 let announcementsRequest: Promise<Announcement[]> | undefined;
 
-// One request per page load, shared by the banner and the home page section.
+// One request per page load, even if the section mounts again.
 function loadAnnouncements() {
   announcementsRequest ??= fetch("/api/announcements")
     .then((response) => (response.ok ? response.json() : { items: [] }))
@@ -66,7 +66,7 @@ function useAnnouncements() {
   return announcements;
 }
 
-function bannerText(announcement: Announcement, language: Language) {
+function captionText(announcement: Announcement, language: Language) {
   return language === "es"
     ? announcement.es || announcement.en
     : announcement.en || announcement.es;
@@ -74,16 +74,9 @@ function bannerText(announcement: Announcement, language: Language) {
 
 export function AnnouncementBar() {
   const { language } = useLanguage();
-  const announcements = useAnnouncements();
   const [tick, setTick] = useState(0);
 
-  const lines = [
-    translations.worship[language],
-    ...announcements
-      .map((announcement) => bannerText(announcement, language))
-      .filter(Boolean),
-    translations.welcome[language],
-  ];
+  const lines = [translations.worship[language], translations.welcome[language]];
 
   useEffect(() => {
     const interval = setInterval(() => setTick((prev) => prev + 1), 5000);
@@ -112,21 +105,24 @@ export function AnnouncementSlides() {
       </h2>
       <ul className="announcements-list">
         {announcements.map((announcement) => {
+          const caption = captionText(announcement, language);
+          // The EN/ES line shows over the slide on hover, or under it on touch screens.
           const slide = (
-            <img
-              src={announcement.imageUrl}
-              alt={
-                announcement.alt ||
-                bannerText(announcement, language) ||
-                translations.slideAlt[language]
-              }
-              width={announcement.width}
-              height={announcement.height}
-              loading="lazy"
-              decoding="async"
-              draggable="false"
-              className="announcement-slide"
-            />
+            <figure className="announcement-figure">
+              <img
+                src={announcement.imageUrl}
+                alt={announcement.alt || caption || translations.slideAlt[language]}
+                width={announcement.width}
+                height={announcement.height}
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+                className="announcement-slide"
+              />
+              {caption && (
+                <figcaption className="announcement-caption">{caption}</figcaption>
+              )}
+            </figure>
           );
 
           return (
