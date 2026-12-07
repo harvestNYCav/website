@@ -1774,6 +1774,47 @@ a:hover {
   color: var(--link-green);
 }
 
+.announcement-figure {
+  position: relative;
+  margin: 0;
+}
+
+/* Touch screens can't hover, so the EN/ES line sits under the slide. */
+.announcement-caption {
+  margin-top: 12px;
+  color: #000;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* With a mouse, it fades in over the bottom of the slide instead. */
+@media (hover: hover) and (pointer: fine) {
+  .announcement-caption {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    left: 1px;
+    margin: 0;
+    padding: 14px 20px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.78);
+    border-radius: 0 0 11px 11px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease;
+    pointer-events: none;
+  }
+
+  .announcement-card:hover .announcement-caption,
+  .announcement-card:focus-within .announcement-caption {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (max-width: 767px) {
   .announcements-section {
     padding: 24px 0 40px;
@@ -1791,6 +1832,11 @@ a:hover {
 
   .announcement-slide {
     border-radius: 8px;
+  }
+
+  .announcement-caption {
+    font-size: 15px;
+    border-radius: 0 0 7px 7px;
   }
 
   .announcement-card-cta {

@@ -44,7 +44,7 @@ export async function GET() {
       },
     );
   } catch {
-    // Without the feed the site falls back to its standard banner lines.
+    // Without the feed the home page hides the Announcements section.
     return Response.json(
       { items: [] },
       { headers: { "Cache-Control": EMPTY_CACHE_CONTROL } },
